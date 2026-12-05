@@ -285,7 +285,7 @@ export function useConversationRT(
               replyTo: messagePayload.replyPreview
                 ? createReplyTo(messagePayload.replyPreview)
                 : undefined,
-              isReadByMe: false,
+              isReadByMe: sentBy.id === currentUserId ? true : false,
               replyToMsgId: messagePayload.replyToMessageId ?? undefined,
             };
             const shouldFollow =

@@ -11,7 +11,9 @@ export const DELETE = withAuth(
   async (
     user: User,
     req: Request,
-    { params: paramsPromise }: { params: Promise<{ id: string; userId: string }> },
+    {
+      params: paramsPromise,
+    }: { params: Promise<{ id: string; userId: string }> },
   ) => {
     const params = await paramsPromise;
     const workspaceId = params.id;
@@ -84,14 +86,24 @@ export const DELETE = withAuth(
           return new Response("You are not authorised", { status: 403 });
         }
       }
-
-      await prisma.workspaceMember.delete({
-        where: {
-          userId_workspaceId: {
-            userId: userId,
+      await prisma.$transaction(async (tx) => {
+        await tx.message.updateMany({
+          where: {
+            senderId: userId,
             workspaceId,
           },
-        },
+          data: {
+            senderId: null,
+          },
+        });
+        await tx.workspaceMember.delete({
+          where: {
+            userId_workspaceId: {
+              userId: userId,
+              workspaceId,
+            },
+          },
+        });
       });
       await revokeInvitationEveryWhere(userId, workspaceId);
       try {
