@@ -471,7 +471,7 @@ model CallParticipant {
   id            String          @id @default(uuid())
   workspaceId   String
   userId        String
-  user          WorkspaceMember @relation(fields: [userId, workspaceId], references: [userId, workspaceId])
+  user          WorkspaceMember @relation(fields: [userId, workspaceId], references: [userId, workspaceId], onDelete: Cascade)
   joinedAt      DateTime?
   leftAt        DateTime?
   callSessionId String

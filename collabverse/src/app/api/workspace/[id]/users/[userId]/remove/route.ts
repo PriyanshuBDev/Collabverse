@@ -96,6 +96,10 @@ export const DELETE = withAuth(
             senderId: null,
           },
         });
+        await tx.task.updateMany({
+          where: { createdById: userId, workspaceId },
+          data: { createdById: null },
+        });
         await tx.workspaceMember.delete({
           where: {
             userId_workspaceId: {
